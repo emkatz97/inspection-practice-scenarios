@@ -32,3 +32,9 @@ A good answer usually covers: hold the work or the material, verify the result, 
 ## License
 
 MIT. See `LICENSE`.
+
+## Practice quiz
+
+Open `index.html` directly in a browser or serve this folder with GitHub Pages. The quiz works without a build step or network connection. Choose one of four answers or reveal the answer, then read the explanation and follow-up questions. Use Previous and Next to move between scenarios. Score, progress, and your current place save in local storage when the browser allows it. Shuffle changes the run order, Missed ones only starts a review of missed scenarios, and Restart clears progress and restores the original order.
+
+If you edit `scenarios.md`, regenerate the browser data file with `node scripts/build-data.js`. Run `node scripts/selfcheck.js` to check the scenario data, quiz logic, and static page resources.
