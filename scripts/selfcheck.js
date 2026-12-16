@@ -12,6 +12,23 @@ const data = context.globalThis.QUIZ_DATA;
 const logic = require('../quiz-logic.js');
 const sections = ['Setup','What you observe',"Interviewer's question",'Strong answer outline','Common weak answers','Follow-up grilling questions'];
 function normalizeLead(text) { if(/^\s*I\s+(?:would|will)\s+not\s+/i.test(text)) return text.replace(/^\s*I\s+(?:would|will)\s+not\s+/i,'Do not ').replace(/^./,x=>x.toUpperCase()); return text.replace(/^\s*(?:I\s+(?:would|will|should|can|could|might|must|need to)|I['’](?:d|ll|m))\s+/i,'').replace(/^./,x=>x.toUpperCase()); }
+const weakOpeningRewrites = new Map([
+  ['The previous lot passed, so this one is probably fine', 'Treat this lot as probably fine because the previous lot passed'],
+  ['The crew can roll harder until it passes', 'Let the crew roll harder until it passes'],
+  ['It is close enough; the next lift will lock it in', 'Assume it is close enough; the next lift will lock it in'],
+  ['The engineer can decide later, so I’ll sign the release', 'Sign the release and let the engineer decide later'],
+  ['No cracks means the weld is good', 'Accept the weld because no cracks means it is good'],
+  ['The grade is right, so I’d use the bars', 'Use the bars because the grade is right'],
+  ['The supplier says it is a typo, so that is enough', 'Accept the supplier’s typo explanation as enough'],
+  ['The result passed, so it is still usable', 'Keep using the gauge because the result passed'],
+  ['Only the October 8 test matters', 'Consider only the October 8 test'],
+  ['The summary says passing, so there is no issue', 'Assume there is no issue because the summary says passing'],
+  ['The supplier promised to replace them, so I’d release this lot', 'Release this lot because the supplier promised to replace them']
+]);
+// Count opening verbs after an optional adverb. This fixed vocabulary documents the action-opening rule for this choice set.
+function actionOpening(text) {
+  return /^(?:(?:immediately|calmly|just)\s+)?(?:accept|add|average|assume|change|consider|delete|do|edit|grind|hold|identify|immediately|let|measure|move|open|order|place|recreate|release|rerun|sign|sort|state|stop|tell|treat|use|wait|keep)\b/i.test(text);
+}
 assert.equal(data.length,10,'expected 10 parsed scenarios');
 for (const item of data) {
   for (const field of ['setup','observations','question','strong']) assert.ok(item[field].trim(),`${item.id} ${field} non-empty`);
@@ -28,8 +45,16 @@ for (const item of data) {
   assert.ok(!/(?:\b(?:and|or|but|to|of|the|with|for|in|on|over|a|an|at|by|from|under|my|our|its|identified|affected|assigned)|[,;])$/i.test(correct),`${item.id} correct choice ends cleanly`);
   const wrongLengths=item.choices.filter(x=>!x.correct).map(x=>x.text.length).sort((a,b)=>a-b);
   assert.ok(correct.length<=1.3*wrongLengths[1],`${item.id} correct choice is at most 1.3 times median wrong-choice length`);
-  for(const weak of item.weak) assert.ok(item.choices.some(x=>!x.correct&&x.text===normalizeLead(weak.text).replace(/\.$/,'')),`${item.id} choice matches normalized source weak answer`);
+  for(const weak of item.weak) {
+    const normalized=normalizeLead(weak.text).replace(/\.$/,'');
+    assert.ok(item.choices.some(x=>!x.correct&&x.text===(weakOpeningRewrites.get(normalized)||normalized)),`${item.id} choice matches normalized source weak answer or documented opening rewrite`);
+  }
 }
+const correctActions=data.flatMap(item=>item.choices.filter(x=>x.correct)).filter(x=>actionOpening(x.text)).length;
+const wrongChoices=data.flatMap(item=>item.choices.filter(x=>!x.correct));
+const wrongActions=wrongChoices.filter(x=>actionOpening(x.text)).length;
+const correctPct=100*correctActions/data.length, wrongPct=100*wrongActions/wrongChoices.length;
+assert.ok(Math.abs(correctPct-wrongPct)<=15,`action-opening gap at most 15 points (correct ${correctActions}/${data.length}=${correctPct.toFixed(1)}%, wrong ${wrongActions}/${wrongChoices.length}=${wrongPct.toFixed(1)}%)`);
 const sourceScenarios=[...source.matchAll(/^## Scenario (\d+) — (.+)$/gm)];
 for (let i=0;i<sourceScenarios.length;i++) {
   const m=sourceScenarios[i], start=m.index+m[0].length;
@@ -50,7 +75,10 @@ for (let i=0;i<sourceScenarios.length;i++) {
   assert.ok(normalizeLead(parsed['Strong answer outline']).startsWith(correct),`scenario ${m[1]} correct choice is a faithful normalized leading excerpt`);
   const weak=[...parsed['Common weak answers'].matchAll(/^- “(.+?)” Weak because (.+)$/gm)];
   assert.equal(weak.length,3);
-  for(const w of weak) assert.ok(item.choices.some(x=>!x.correct&&x.text===normalizeLead(w[1]).replace(/\.$/,'')),`scenario ${m[1]} distractor matches normalized source`);
+  for(const w of weak) {
+    const normalized=normalizeLead(w[1]).replace(/\.$/,'');
+    assert.ok(item.choices.some(x=>!x.correct&&x.text===(weakOpeningRewrites.get(normalized)||normalized)),`scenario ${m[1]} distractor matches normalized source or documented opening rewrite`);
+  }
   const questions=[...parsed['Follow-up grilling questions'].matchAll(/^\d+\. (.+)$/gm)].map(x=>x[1]);
   assert.deepEqual(Array.from(item.followups),questions);
 }
@@ -86,3 +114,4 @@ assert.match(html,/<script defer src="data\/scenarios-data\.js"><\/script>/);
 console.log('PASS: 10 scenarios, required source sections, choices and follow-ups');
 console.log('PASS: score, missed list, shuffle permutation, restart, review and saved-state merge');
 console.log('PASS: generated data loads as a plain script; no network tokens or external resources');
+console.log(`PASS: action-verb openings balanced (correct ${correctActions}/${data.length}=${correctPct.toFixed(1)}%, wrong ${wrongActions}/${wrongChoices.length}=${wrongPct.toFixed(1)}%, gap ${Math.abs(correctPct-wrongPct).toFixed(1)} points)`);

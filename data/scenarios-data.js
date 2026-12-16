@@ -78,7 +78,7 @@
         "correct": true
       },
       {
-        "text": "The previous lot passed, so this one is probably fine",
+        "text": "Treat this lot as probably fine because the previous lot passed",
         "correct": false
       },
       {
@@ -86,7 +86,7 @@
         "correct": false
       },
       {
-        "text": "The crew can roll harder until it passes",
+        "text": "Let the crew roll harder until it passes",
         "correct": false
       }
     ]
@@ -127,7 +127,7 @@
         "correct": false
       },
       {
-        "text": "It is close enough; the next lift will lock it in",
+        "text": "Assume it is close enough; the next lift will lock it in",
         "correct": false
       },
       {
@@ -176,7 +176,7 @@
         "correct": false
       },
       {
-        "text": "The engineer can decide later, so I’ll sign the release",
+        "text": "Sign the release and let the engineer decide later",
         "correct": false
       }
     ]
@@ -217,7 +217,7 @@
         "correct": false
       },
       {
-        "text": "No cracks means the weld is good",
+        "text": "Accept the weld because no cracks means it is good",
         "correct": false
       },
       {
@@ -258,7 +258,7 @@
         "correct": true
       },
       {
-        "text": "The grade is right, so I’d use the bars",
+        "text": "Use the bars because the grade is right",
         "correct": false
       },
       {
@@ -266,7 +266,7 @@
         "correct": false
       },
       {
-        "text": "The supplier says it is a typo, so that is enough",
+        "text": "Accept the supplier’s typo explanation as enough",
         "correct": false
       }
     ]
@@ -303,7 +303,7 @@
         "correct": true
       },
       {
-        "text": "The result passed, so it is still usable",
+        "text": "Keep using the gauge because the result passed",
         "correct": false
       },
       {
@@ -311,7 +311,7 @@
         "correct": false
       },
       {
-        "text": "Only the October 8 test matters",
+        "text": "Consider only the October 8 test",
         "correct": false
       }
     ]
@@ -393,7 +393,7 @@
         "correct": true
       },
       {
-        "text": "The summary says passing, so there is no issue",
+        "text": "Assume there is no issue because the summary says passing",
         "correct": false
       },
       {
@@ -442,7 +442,7 @@
         "correct": false
       },
       {
-        "text": "The supplier promised to replace them, so I’d release this lot",
+        "text": "Release this lot because the supplier promised to replace them",
         "correct": false
       },
       {
